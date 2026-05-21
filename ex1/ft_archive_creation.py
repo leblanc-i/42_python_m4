@@ -39,48 +39,49 @@ def save_data(data: str) -> None:
 
     if len(new_filename) == 0:
         print("Not saving data.")
-        return None
+        return
 
     print(f"Saving data to '{new_filename}'")
 
     try:
-        file: typing.IO = open(new_filename, "w")
+        file: typing.IO[str] = open(new_filename, "w")
         file.write(data)
         file.close()
         print(f"Data saved in file '{new_filename}'.")
 
-    except FileNotFoundError:
-        print("Not saving data.")
-
+    except Exception as e:
+        print(f"Error saving file '{new_filename}': {e}")
 
 
 def display() -> None:
-    file: typing.IO = recovery_data()
+    file: typing.IO[str] | None = recovery_data()
 
-    if file is not None:
-        content = file.read()
-        file_name: str = args[1]
+    if file is None:
+        return
 
-        print("---")
-        print()
-        print(content, end = "")
-        print()
-        print("---")
+    content = file.read()
+    file_name: str = sys.argv[1]
 
-        file.close()
-        print(f"File '{file_name}' closed.")
-        print()
+    print("---")
+    print()
+    print(content, end="")
+    print()
+    print("---")
 
-        print("Transform data:")
-        print("---")
-        print()
+    file.close()
+    print(f"File '{file_name}' closed.")
+    print()
 
-        new_content: str = transform_data(content)
-        print(new_content, end = "")
-        print()
-        print("---")
+    print("Transform data:")
+    print("---")
+    print()
 
-        save_data(new_content)
+    new_content: str = transform_data(content)
+    print(new_content, end="")
+    print()
+    print("---")
+
+    save_data(new_content)
 
 
 if __name__ == "__main__":
